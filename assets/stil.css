@@ -11,8 +11,8 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 button,a{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 .langs{display:flex;justify-content:flex-end;gap:.3rem;padding:1.4rem 1.6rem 0}
-.langs button{background:none;border:0;padding:.5rem .6rem;cursor:pointer;letter-spacing:.1em;font-size:.95rem;color:var(--soft)}
-.langs button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:.4em}
+.langs button,.langs a{text-decoration:none;background:none;border:0;padding:.5rem .6rem;cursor:pointer;letter-spacing:.1em;font-size:.95rem;color:var(--soft)}
+.langs a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:.4em}
 h1{font:400 clamp(1.05rem,2.5vw,1.55rem)/1.6 Head,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;text-align:center;margin:1.6rem 1.5rem 2rem}
 main{flex:1;display:flex;flex-direction:column;justify-content:center}
 .stage{position:relative;height:calc(var(--s) + 5.5rem);overflow-x:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1400px;transition:opacity .8s}
@@ -93,5 +93,7 @@ body.person{background:#fff}body.person #tbg,body.kunst #tbg{display:none}body.k
 #mus svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:44rem){#ml{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#motto{text-align:center;margin:-1.1rem 1.5rem 1.4rem;color:var(--soft);font:italic 400 1.2rem/1.5 Ital,Body,Georgia,serif;transition:opacity .6s}#motto[hidden]{display:none}#motto span{display:block}#m2{font-size:1rem;font-style:normal;font-family:Body,Georgia,serif;max-width:46rem;margin:.2rem auto 0;text-wrap:balance}
 
 #legal nav a{text-decoration:none}.card{display:block;color:inherit;text-decoration:none}.skip{position:absolute;left:1rem;top:-6rem;z-index:99;background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;text-decoration:none}.skip:focus{top:1rem}

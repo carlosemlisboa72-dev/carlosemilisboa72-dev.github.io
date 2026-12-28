@@ -422,3 +422,60 @@ $('tb1').onclick=closeTheme;
 /* ===== Ende Raum betreten ===== */
 {const z=finde(location.pathname);if(z)gehe(z);else{const w=(navigator.languages||[navigator.language||'']).map(x=>x.slice(0,2).toLowerCase()).find(x=>LI[x]!==undefined);L=w||'en';txt();adr(true)}}
 requestAnimationFrame(t=>{last=t;frame(t)});
+
+/* ===== SILVESTER: Countdown bis zum 1. Januar 2027, danach Gruß bis 23 Uhr. Es gilt die Uhr des Geräts, also die Ortszeit des Besuchers. ===== */
+const Silvester=(()=>{
+ const NULL=+new Date(2027,0,1),MIN=NULL-60000,ENDE=+new Date(2027,0,1,23);
+ const W={de:{v:'Bis zum neuen Jahr',l:'Gleich ist es so weit',g:'Ein gutes neues Jahr',b:'Zur Webseite',T:['Tag','Tage'],H:['Stunde','Stunden'],M:['Minute','Minuten'],S:['Sekunde','Sekunden']},
+ pt:{v:'Falta para o Ano Novo',l:'Está quase',g:'Feliz Ano Novo',b:'Entrar no site',T:['dia','dias'],H:['hora','horas'],M:['minuto','minutos'],S:['segundo','segundos']},
+ en:{v:'Until the new year',l:'Nearly there',g:'Wishing you a good year ahead',b:'Enter the website',T:['day','days'],H:['hour','hours'],M:['minute','minutes'],S:['second','seconds']}};
+ const FARBEN=['#e8c98a','#f3e9d6','#d9a066','#c98463','#86b0a8'];
+ const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let d,cv,g,L='de',uhr=()=>Date.now(),w=0,h=0,Q=1,P=[],box,wort='',teil='',raf=0,letzt=0,frei=0,weich=0,fw=[],plan=[],sterne=[],zuFn=null;
+ const $q=s=>d.querySelector(s),zz=(a,b)=>a+Math.random()*(b-a);
+ const phase=t=>t<MIN?'vor':t<NULL?'minute':t<ENDE?'gruss':'aus';
+ function bau(){d=document.createElement('dialog');d.id='silv';d.innerHTML='<canvas aria-hidden="true"></canvas><div class="in"><p class="na">Nostradamus-Galilei Observatory</p><h2></h2><div class="zahl" role="img"></div><p class="un"></p><button></button></div>';
+  d.tabIndex=-1;document.body.append(d);cv=$q('canvas');g=cv.getContext('2d');$q('button').onclick=()=>zu();d.addEventListener('cancel',e=>{e.preventDefault();zu()});addEventListener('resize',()=>{if(d.open)mass()})}
+ function mass(){Q=Math.min(2,devicePixelRatio||1);w=d.clientWidth;h=d.clientHeight;cv.width=w*Q;cv.height=h*Q;g.setTransform(Q,0,0,Q,0,0);const a=$q('.zahl').getBoundingClientRect();box={x:a.left+a.width/2,y:a.top+a.height/2,w:a.width,h:a.height};
+  const n=w<600?4600:8500;while(P.length<n)P.push({x:zz(0,w),y:zz(0,h),u:0,v:0,z:0,r:0,c:FARBEN[Math.random()**2*5|0],s:zz(1,w<600?1.8:2.3),k:zz(.75,1.3),f:zz(0,6.3)});P.length=n;
+  sterne=Array.from({length:w/9|0},()=>[zz(0,w),zz(0,h),zz(.4,1.2),zz(.15,.6)]);const m=wort;wort='';if(m)schreib(m,true)}
+ function schreib(t,sofort){if(t===wort)return;wort=t;const o=document.createElement('canvas'),q=o.getContext('2d',{willReadFrequently:true});o.width=Math.ceil(box.w);o.height=Math.ceil(box.h*1.1);let f=box.h*(phase(uhr())==='minute'?.74:1.02);q.font=`400 ${f}px Head,Georgia,serif`;const b=q.measureText(t).width;if(b>box.w*.96)f*=box.w*.96/b;
+  q.font=`400 ${f}px Head,Georgia,serif`;q.textAlign='center';q.lineWidth=f*.018;q.strokeStyle='#000';const m=q.measureText(t),y=o.height/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;q.fillText(t,o.width/2,y);q.strokeText(t,o.width/2,y);
+  const a=q.getImageData(0,0,o.width,o.height).data,Z=[];for(let j=0;j<o.height;j+=2)for(let i=0;i<o.width;i+=2)if(a[(j*o.width+i)*4+3]>120)Z.push(i,j);
+  const n=Z.length/2;if(!n)return;const st=n/P.length,X=box.x-o.width/2,Y=box.y-o.height/2;
+  P.forEach((p,i)=>{const k=(i*st+Math.random()*st|0)%n;p.z=X+Z[2*k]+zz(-.9,.9);p.r=Y+Z[2*k+1]+zz(-.9,.9);if(sofort||ruhig){p.x=p.z;p.y=p.r;p.u=p.v=0}else if(!frei){p.u+=zz(-150,150);p.v+=zz(-170,110)}})}
+ function texte(t){const x=W[L],f=phase(t);d.lang=L;$q('button').textContent=x.b;let kopf,un='',za;
+  if(f==='vor'){const s=Math.ceil((NULL-t)/1000),T=s/86400|0,H=s%86400/3600|0,M=s%3600/60|0,S=s%60,e=(n,k)=>n+' '+x[k][n===1?0:1];kopf=x.v;
+   if(T){za=''+T;un=x.T[T===1?0:1]+'<br>'+[e(H,'H'),e(M,'M'),e(S,'S')].join(' &nbsp; ')}else if(H){za=H+':'+String(M).padStart(2,'0');un=x.H[1]+'<br>'+e(S,'S')}else{za=''+M;un=x.M[M===1?0:1]+'<br>'+e(S,'S')}}
+  else if(f==='minute'){za=''+Math.max(1,Math.ceil((NULL-t)/1000));kopf=x.l;un=x.S[za==='1'?0:1]}
+  else{kopf='Happy New Year';za='2027';un=x.g}
+  if($q('h2').textContent!==kopf)$q('h2').textContent=kopf;if(un!==teil){teil=un;$q('.un').innerHTML=un}
+  const al=f==='gruss'?'2027':f==='minute'?'':za+' '+un.split('<br>')[0];if($q('.zahl').getAttribute('aria-label')!==al)$q('.zahl').setAttribute('aria-label',al);return[f,za]}
+ function mitternacht(){if(ruhig){schreib('2027',true);return}frei=2.3;wort='';for(const p of P){const a=zz(0,6.28),v=zz(80,Math.max(w,h)*.85);p.u=Math.cos(a)*v;p.v=Math.sin(a)*v-120}
+  $q('h2').classList.add('weg');$q('.un').classList.add('weg');plan=[];for(let i=0;i<13;i++)plan.push({t:.5+i*.9+zz(0,.3),x:w*(i%2?zz(.58,.92):zz(.08,.42)),y:h*zz(.12,.42),c:FARBEN[i%5]})}
+ let war='';
+ function bild(jetzt){raf=requestAnimationFrame(bild);const dt=Math.min(.04,(jetzt-letzt)/1000||.016);letzt=jetzt;const t=uhr(),[f,za]=texte(t);
+  if(f==='aus'){zu();return}
+  if(war==='minute'&&f==='gruss'&&t-NULL<4000)mitternacht();else if(war&&war!==f&&f!=='gruss'){frei=0;plan=[];fw=[];$q('h2').classList.remove('weg');$q('.un').classList.remove('weg')}war=f;
+  if(frei>0){frei-=dt;if(frei<=0){frei=0;weich=4;$q('h2').classList.remove('weg');$q('.un').classList.remove('weg')}}
+  if(!frei)schreib(za);if(weich>0)weich-=dt;
+  g.clearRect(0,0,w,h);g.fillStyle='#f4ecdc';for(const s of sterne){g.globalAlpha=s[3];g.fillRect(s[0],s[1],s[2],s[2])}
+  // Planetenbahnen wie auf dem Gemälde
+  g.lineWidth=1;const R=Math.max(w,h)*.3;for(let i=0;i<3;i++){const a=R*(1+i*.42),b=a*.42,n=-.32,q=(ruhig?i*2:jetzt/1000*(.09-.022*i))+i*2.1;g.globalAlpha=.2;g.strokeStyle='#e8c98a';g.beginPath();g.ellipse(box.x,box.y,a,b,n,0,6.3);g.stroke();const X=Math.cos(q)*a,Y=Math.sin(q)*b;g.globalAlpha=.75;g.fillStyle=FARBEN[[0,3,4][i]];g.beginPath();g.arc(box.x+X*Math.cos(n)-Y*Math.sin(n),box.y+X*Math.sin(n)+Y*Math.cos(n),3+i*1.3,0,6.3);g.fill()}
+  if(f==='minute'){g.globalAlpha=.85;g.lineWidth=1.5;g.beginPath();g.arc(box.x,box.y,Math.min(box.h*.5,box.w*.47),-1.571,-1.571+6.283*(NULL-t)/60000);g.stroke()}
+  // Sand
+  const K=weich>0?16:95,C=weich>0?6.5:14.5;for(const p of P){if(frei>0){const z=Math.exp(-1.1*dt);p.u*=z;p.v=p.v*z+130*dt}else if(!ruhig){p.u+=((p.z-p.x)*K*p.k-p.u*C)*dt;p.v+=((p.r-p.y)*K*p.k-p.v*C)*dt}p.x+=p.u*dt;p.y+=p.v*dt;g.globalAlpha=ruhig?.95:.78+.22*Math.sin(p.f+jetzt/700);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.s,p.s)}
+  // Feuerwerk aus Sand
+  for(const q of plan){q.t-=dt;if(q.t<=0&&!q.z){q.z=1;const v=Math.min(w,h)*zz(.55,.85);for(let i=0;i<190;i++){const a=zz(0,6.28),r=v*Math.sqrt(zz(.25,1));fw.push({x:q.x,y:q.y,u:Math.cos(a)*r,v:Math.sin(a)*r,l:0,m:zz(1.5,2.5),c:Math.random()<.75?q.c:'#f3e9d6'})}}}
+  if(fw.length){for(const p of fw){const z=Math.exp(-1.7*dt);p.u*=z;p.v=p.v*z+55*dt;p.x+=p.u*dt;p.y+=p.v*dt;p.l+=dt;const a=1-p.l/p.m;if(a>0){g.globalAlpha=a*.95;g.fillStyle=p.c;g.fillRect(p.x,p.y,2.4,2.4)}}fw=fw.filter(p=>p.l<p.m)}
+  g.globalAlpha=1}
+ function auf(sprache,sofort){if(sprache)L=sprache;if(phase(uhr())==='aus')return false;if(!d)bau();if(d.open)return true;d.showModal();d.focus({preventScroll:true});war='';wort='';frei=0;plan=[];fw=[];P=[];$q('h2').classList.remove('weg');$q('.un').classList.remove('weg');texte(uhr());document.documentElement.style.overflow='hidden';if(sofort){d.style.transition='none';d.classList.add('da');d.offsetWidth;d.style.transition=''}
+  Promise.race([document.fonts.load('400 40px Head','2027'),new Promise(r=>setTimeout(r,1500))]).finally(()=>{mass();weich=2.5;letzt=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(bild);d.classList.add('da')});return true}
+ function zu(){if(!d||!d.open)return;d.classList.remove('da');document.documentElement.style.overflow='';setTimeout(()=>{cancelAnimationFrame(raf);d.close();if(zuFn)zuFn()},ruhig?0:1200)}
+ return{auf,zu,phase:()=>phase(uhr()),offen:()=>!!d&&d.open,sprache:l=>{L=l},stelle:f=>{uhr=f},beimSchliessen:f=>{zuFn=f},MIN,NULL,ENDE}})();
+
+/* Intro nur auf der Startseite. In der letzten Minute kommt es von selbst wieder. */
+if(!window.__ohneFest&&window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){
+ const daheim=()=>theme===null&&sec===null;let phase=Silvester.phase();
+ if(daheim())Silvester.auf(L,true);
+ const uhrwerk=setInterval(()=>{const p=Silvester.phase();Silvester.sprache(L);if(p==='aus'){clearInterval(uhrwerk);return}if(p!==phase){phase=p;if(p==='minute'&&daheim()&&open===null&&!busy&&!windOn&&!$('kd').open&&!$('gd').open)Silvester.auf(L)}},500)}

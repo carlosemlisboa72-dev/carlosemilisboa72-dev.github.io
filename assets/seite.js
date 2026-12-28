@@ -435,8 +435,8 @@ const Silvester=(()=>{
  const $q=s=>d.querySelector(s),zz=(a,b)=>a+Math.random()*(b-a);
  const phase=t=>t<MIN?'vor':t<NULL?'minute':t<ENDE?'gruss':'aus';
  function bau(){d=document.createElement('dialog');d.id='silv';d.innerHTML='<canvas aria-hidden="true"></canvas><div class="in"><p class="na">Nostradamus-Galilei Observatory</p><h2></h2><div class="zahl" role="img"></div><p class="un"></p><button></button></div>';
-  d.tabIndex=-1;document.body.append(d);cv=$q('canvas');g=cv.getContext('2d');$q('button').onclick=()=>zu();d.addEventListener('cancel',e=>{e.preventDefault();zu()});addEventListener('resize',()=>{if(d.open)mass()})}
- function mass(){Q=Math.min(2,devicePixelRatio||1);w=d.clientWidth;h=d.clientHeight;cv.width=w*Q;cv.height=h*Q;g.setTransform(Q,0,0,Q,0,0);const a=$q('.zahl').getBoundingClientRect();box={x:a.left+a.width/2,y:a.top+a.height/2,w:a.width,h:a.height};
+  d.tabIndex=-1;document.body.append(d);cv=$q('canvas');g=cv.getContext('2d');const kn=$q('button');kn.onclick=()=>zu();let ab=false;kn.addEventListener('pointerdown',()=>{ab=true});kn.addEventListener('pointerup',e=>{if(ab&&e.button===0)zu();ab=false});kn.addEventListener('pointercancel',()=>{ab=false});d.addEventListener('cancel',e=>{e.preventDefault();zu()});addEventListener('resize',()=>{if(d.open)mass()})}
+ function mass(){w=d.clientWidth;h=d.clientHeight;Q=Math.max(1,Math.min(2,devicePixelRatio||1,Math.sqrt(4.5e6/(w*h))));cv.width=w*Q;cv.height=h*Q;g.setTransform(Q,0,0,Q,0,0);const a=$q('.zahl').getBoundingClientRect();box={x:a.left+a.width/2,y:a.top+a.height/2,w:a.width,h:a.height};
   const n=w<600?4600:8500;while(P.length<n)P.push({x:zz(0,w),y:zz(0,h),u:0,v:0,z:0,r:0,c:FARBEN[Math.random()**2*5|0],s:zz(1,w<600?1.8:2.3),k:zz(.75,1.3),f:zz(0,6.3)});P.length=n;
   sterne=Array.from({length:w/9|0},()=>[zz(0,w),zz(0,h),zz(.4,1.2),zz(.15,.6)]);const m=wort;wort='';if(m)schreib(m,true)}
  function schreib(t,sofort){if(t===wort)return;wort=t;const o=document.createElement('canvas'),q=o.getContext('2d',{willReadFrequently:true});o.width=Math.ceil(box.w);o.height=Math.ceil(box.h*1.1);let f=box.h*(phase(uhr())==='minute'?.74:1.02);q.font=`400 ${f}px Head,Georgia,serif`;const b=q.measureText(t).width;if(b>box.w*.96)f*=box.w*.96/b;
@@ -444,7 +444,7 @@ const Silvester=(()=>{
   const a=q.getImageData(0,0,o.width,o.height).data,Z=[];for(let j=0;j<o.height;j+=2)for(let i=0;i<o.width;i+=2)if(a[(j*o.width+i)*4+3]>120)Z.push(i,j);
   const n=Z.length/2;if(!n)return;const st=n/P.length,X=box.x-o.width/2,Y=box.y-o.height/2;
   P.forEach((p,i)=>{const k=(i*st+Math.random()*st|0)%n;p.z=X+Z[2*k]+zz(-.9,.9);p.r=Y+Z[2*k+1]+zz(-.9,.9);if(sofort||ruhig){p.x=p.z;p.y=p.r;p.u=p.v=0}else if(!frei){p.u+=zz(-150,150);p.v+=zz(-170,110)}})}
- function texte(t){const x=W[L],f=phase(t);d.lang=L;$q('button').textContent=x.b;let kopf,un='',za;
+ function texte(t){const x=W[L],f=phase(t);if(d.lang!==L)d.lang=L;if($q('button').textContent!==x.b)$q('button').textContent=x.b;let kopf,un='',za;
   if(f==='vor'){const s=Math.ceil((NULL-t)/1000),T=s/86400|0,H=s%86400/3600|0,M=s%3600/60|0,S=s%60,e=(n,k)=>n+' '+x[k][n===1?0:1];kopf=x.v;
    if(T){za=''+T;un=x.T[T===1?0:1]+'<br>'+[e(H,'H'),e(M,'M'),e(S,'S')].join(' &nbsp; ')}else if(H){za=H+':'+String(M).padStart(2,'0');un=x.H[1]+'<br>'+e(S,'S')}else{za=''+M;un=x.M[M===1?0:1]+'<br>'+e(S,'S')}}
   else if(f==='minute'){za=''+Math.max(1,Math.ceil((NULL-t)/1000));kopf=x.l;un=x.S[za==='1'?0:1]}
@@ -471,7 +471,8 @@ const Silvester=(()=>{
   g.globalAlpha=1}
  function auf(sprache,sofort){if(sprache)L=sprache;if(phase(uhr())==='aus')return false;if(!d)bau();if(d.open)return true;d.showModal();d.focus({preventScroll:true});war='';wort='';frei=0;plan=[];fw=[];P=[];$q('h2').classList.remove('weg');$q('.un').classList.remove('weg');texte(uhr());document.documentElement.style.overflow='hidden';if(sofort){d.style.transition='none';d.classList.add('da');d.offsetWidth;d.style.transition=''}
   Promise.race([document.fonts.load('400 40px Head','2027'),new Promise(r=>setTimeout(r,1500))]).finally(()=>{mass();weich=2.5;letzt=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(bild);d.classList.add('da')});return true}
- function zu(){if(!d||!d.open)return;d.classList.remove('da');document.documentElement.style.overflow='';setTimeout(()=>{cancelAnimationFrame(raf);d.close();if(zuFn)zuFn()},ruhig?0:1200)}
+ let geht=false;
+ function zu(){if(!d||!d.open||geht)return;geht=true;d.classList.remove('da');document.documentElement.style.overflow='';setTimeout(()=>{cancelAnimationFrame(raf);geht=false;d.close();if(zuFn)zuFn()},ruhig?0:1200)}
  return{auf,zu,phase:()=>phase(uhr()),offen:()=>!!d&&d.open,sprache:l=>{L=l},stelle:f=>{uhr=f},beimSchliessen:f=>{zuFn=f},MIN,NULL,ENDE}})();
 
 /* Intro nur auf der Startseite. In der letzten Minute kommt es von selbst wieder. */

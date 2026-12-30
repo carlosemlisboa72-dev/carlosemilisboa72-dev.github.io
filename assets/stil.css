@@ -109,3 +109,4 @@ body.person{background:#fff}body.person #tbg,body.kunst #tbg{display:none}body.k
 #silv button:hover{background:#f4ecdc;color:#171c29}#silv button:focus-visible{outline:2px solid #e8c98a;outline-offset:4px}
 #silv .weg{opacity:0}
 @media(prefers-reduced-motion:reduce){#silv,#silv h2,#silv .un{transition:none}}
+.wand figure>a{display:block;box-shadow:0 8px 20px rgba(70,55,35,.2);transition:transform .35s,box-shadow .35s}.wand figure>a:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(70,55,35,.26)}
